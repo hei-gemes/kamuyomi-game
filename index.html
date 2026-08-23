@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c1020" />
+  <title>KOKONOE — Prototype</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">TRIPLE TRIAD × ROGUELIKE</p>
+        <h1>KOKONOE</h1>
+      </div>
+      <div class="run-status" id="runStatus"></div>
+    </header>
+
+    <main id="app" aria-live="polite"></main>
+
+    <footer class="footer">
+      <span>Prototype 0.1</span>
+      <button class="text-button" id="rulesButton" type="button">ルールを見る</button>
+    </footer>
+  </div>
+
+  <dialog id="rulesDialog" class="rules-dialog">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">HOW TO PLAY</p>
+        <h2>基本ルール</h2>
+      </div>
+      <button class="icon-button" id="closeRules" type="button" aria-label="閉じる">×</button>
+    </div>
+    <ol class="rules-list">
+      <li>コレクション7枚以上から、戦闘に持ち込む5枚を選びます。</li>
+      <li>3×3の盤面にCPUと交互にカードを配置します。</li>
+      <li>置いたカードの辺の数字が、隣の敵カードの向かい合う数字より大きければ奪取します。</li>
+      <li>奪取されたカードも周囲を判定し、条件を満たせば連鎖して奪取します。</li>
+      <li>神カードを神マス、妖カードを妖マスに置くと全辺+1。異なる属性マスでは全辺-1。無属性は影響を受けません。</li>
+      <li>9マス埋まった時、盤面を多く支配している側の勝利です。</li>
+    </ol>
+    <p class="rules-note">※ この最初の試作版では、R/Lカード固有効果はまだ入れず、盤面・属性・デッキ構築の面白さを先に検証します。</p>
+  </dialog>
+
+  <script src="game.js"></script>
+</body>
+</html>
