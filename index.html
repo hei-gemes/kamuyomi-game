@@ -8,7 +8,6 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body><div id="app">
-<!-- ══════════ 共通の帯（表紙以外で常時表示） ══════════ -->
 <div class="bar" id="topbar" hidden>
   <span class="hp" id="t-hp"></span>
   <span class="relbar" id="t-rel"></span>
@@ -20,62 +19,40 @@
   <button class="icon" id="t-status" aria-label="持ち物">≡</button>
   <button class="icon" id="t-rules" aria-label="ルール">？</button>
 </div>
-
-<!-- ══════════ 表紙 ══════════ -->
 <section class="screen on" id="s-title">
   <div class="mid" style="text-align:center">
     <div>
       <p class="eyebrow" style="margin-bottom:14px">白 と 黒 の 九 マ ス</p>
-      <h1 style="font-family:var(--min);font-weight:600;font-size:clamp(34px,10.5vw,48px);
-        letter-spacing:.12em;text-indent:.12em;line-height:1.1;
-        background:linear-gradient(180deg,#FFF8E4,var(--kin) 58%,#8A6E14);
-        -webkit-background-clip:text;background-clip:text;color:transparent">KAMUYOMI</h1>
+      <h1 style="font-family:var(--min);font-weight:600;font-size:clamp(34px,10.5vw,48px);letter-spacing:.12em;text-indent:.12em;line-height:1.1;background:linear-gradient(180deg,#FFF8E4,var(--kin) 58%,#8A6E14);-webkit-background-clip:text;background-clip:text;color:transparent">KAMUYOMI</h1>
       <p class="sub" style="margin-top:6px">神 読　／　か む よ み</p>
     </div>
     <div class="rule"></div>
-    <p class="sub">
-      3×3の盤にカードを並べ、となり合う数で取り合う。<br>
-      道を選んで進み、勝つたびにカードを増やして、鬼を目指す。
-    </p>
+    <p class="sub">3×3の盤にカードを並べ、となり合う数で取り合う。<br>道を選んで進み、勝つたびにカードを増やして、鬼を目指す。</p>
   </div>
   <div class="foot">
     <button class="btn pri" id="b-start">はじめる</button>
     <button class="btn sm" id="b-help">ルールを見る</button>
   </div>
 </section>
-
-<!-- ══════════ マップ ══════════ -->
 <section class="screen" id="s-map">
   <div class="mapz" id="mapz"></div>
-  <div class="legend">
-    <span><i>戦</i>敵</span><span><i>強</i>強敵</span><span><i>宝</i>宝箱</span>
-    <span><i>憩</i>焚き火</span><span><i>鬼</i>ボス</span>
-  </div>
+  <div class="legend"><span><i>戦</i>敵</span><span><i>強</i>強敵</span><span><i>宝</i>宝箱</span><span><i>憩</i>焚き火</span><span><i>鬼</i>ボス</span></div>
   <p class="sub" style="text-align:center;padding-top:6px" id="map-hint">進む道を選ぶ</p>
 </section>
-
-<!-- ══════════ カードを5枚選ぶ ══════════ -->
 <section class="screen" id="s-draw">
   <p class="eyebrow">て ふ だ</p>
   <h2 class="ttl" id="d-ttl">カードを5枚選ぶ</h2>
   <p class="sub" id="d-sub"></p>
   <div class="rule"></div>
   <div class="mid"><div class="gridc g3" id="d-grid"></div></div>
-  <div class="foot">
-    <p class="sub" style="text-align:center;font-size:10.5px">カードを長押しすると詳細が見られる</p>
-    <button class="btn pri" id="b-fight" disabled>対戦開始</button>
-  </div>
+  <div class="foot"><p class="sub" style="text-align:center;font-size:10.5px">カードを長押しすると詳細が見られる</p><button class="btn pri" id="b-fight" disabled>対戦開始</button></div>
 </section>
-
-<!-- ══════════ 対戦 ══════════ -->
 <section class="screen" id="s-battle">
   <div class="hand" id="e-hand"></div>
   <div class="boardzone"><div class="board" id="board"></div></div>
   <div class="info" id="b-info"></div>
   <div class="hand" id="p-hand"></div>
 </section>
-
-<!-- ══════════ 報酬 ══════════ -->
 <section class="screen" id="s-reward">
   <p class="eyebrow" id="r-eye">ほ う し ゅ う</p>
   <h2 class="ttl" id="r-ttl">カードを1枚選ぶ</h2>
@@ -84,18 +61,14 @@
   <div class="mid"><div class="gridc g3" id="r-grid" style="overflow:visible"></div></div>
   <div class="foot"><button class="btn sm" id="r-skip">受け取らない</button></div>
 </section>
-
-<!-- ══════════ レリック ══════════ -->
 <section class="screen" id="s-relic">
-  <p class="eyebrow" id="rl-eye">た か ら ば こ</p>
+  <p class="eyebrow" id="rl-eye">た か  ら ば こ</p>
   <h2 class="ttl">レリックを1つ選ぶ</h2>
   <p class="sub">この先ずっと効果が続く。</p>
   <div class="rule"></div>
   <div class="mid"><div class="rlist" id="rl-list"></div></div>
   <div class="foot"><button class="btn sm" id="rl-skip">受け取らない</button></div>
 </section>
-
-<!-- ══════════ 焚き火 ══════════ -->
 <section class="screen" id="s-rest">
   <p class="eyebrow">た き び</p>
   <h2 class="ttl">1つだけ選べる</h2>
@@ -108,8 +81,6 @@
   </div>
   <div class="foot"><p class="sub" style="text-align:center;font-size:10.5px">捨てると手札に来るカードが絞られる</p></div>
 </section>
-
-<!-- ══════════ カードを選ぶ汎用画面 ══════════ -->
 <section class="screen" id="s-pick">
   <p class="eyebrow" id="p-eye"></p>
   <h2 class="ttl" id="p-ttl"></h2>
@@ -119,6 +90,11 @@
   <div class="foot"><button class="btn sm" id="p-cancel">戻る</button></div>
 </section>
 </div>
-<script src="game.js"></script>
+<script src="src/game-01.js"></script>
+<script src="src/game-02.js"></script>
+<script src="src/game-03.js"></script>
+<script src="src/game-04.js"></script>
+<script src="src/game-05.js"></script>
+<script src="src/game-06.js"></script>
 </body>
 </html>
