@@ -14,7 +14,6 @@ function resolvePlace(ctx, i, owner){
   const adj  = neigh(i).filter(n => B[n.idx]);
   const orig = {}; adj.forEach(n => orig[n.idx] = B[n.idx].owner);
 
-  /* ── 同 ── 壁も判定に加わる（壁は裏返らない） ── */
   const sameHit = [];
   adj.forEach(n => { if(eff(me,n.d) === eff(B[n.idx],OPP[n.d])) sameHit.push(n.idx); });
   let wallHit = 0;
@@ -25,7 +24,6 @@ function resolvePlace(ctx, i, owner){
   if(sameHit.length + wallHit >= 2)
     sameHit.forEach(x => { if(orig[x] !== owner && !B[x].sealed) sameSet.add(x); });
 
-  /* ── 和 ── 壁は関与しない ── */
   const bag = {};
   adj.forEach(n => { const s = eff(me,n.d)+eff(B[n.idx],OPP[n.d]); (bag[s]=bag[s]||[]).push(n.idx); });
   const plusSet = new Set();
@@ -35,19 +33,16 @@ function resolvePlace(ctx, i, owner){
   sameSet.forEach(x => plusSet.delete(x));
 
   const special = new Set([...sameSet, ...plusSet]);
-
-  /* ── 通常の奪取 ── */
   const basic = [];
   adj.forEach(n => {
     if(special.has(n.idx) || orig[n.idx] === owner) return;
     if(eff(me,n.d) > eff(B[n.idx],OPP[n.d])) basic.push(n.idx);
   });
 
-  if(basic.length){    basic.forEach(x=>B[x].owner=owner);            steps.push({kind:"basic", idx:basic}); }
-  if(sameSet.size){    sameSet.forEach(x=>B[x].owner=owner);          steps.push({kind:"same",  idx:[...sameSet]}); }
-  if(plusSet.size){    plusSet.forEach(x=>B[x].owner=owner);          steps.push({kind:"plus",  idx:[...plusSet]}); }
+  if(basic.length){ basic.forEach(x=>B[x].owner=owner); steps.push({kind:"basic", idx:basic}); }
+  if(sameSet.size){ sameSet.forEach(x=>B[x].owner=owner); steps.push({kind:"same", idx:[...sameSet]}); }
+  if(plusSet.size){ plusSet.forEach(x=>B[x].owner=owner); steps.push({kind:"plus", idx:[...plusSet]}); }
 
-  /* ── 連 ── 同/和で反転したカードからのみ伝播 ── */
   let src = [...special];
   while(src.length){
     const next = [];
@@ -63,7 +58,6 @@ function resolvePlace(ctx, i, owner){
     src = next;
   }
 
-  /* ── 固有効果 ── 最後に1度だけ。ここからは何も連鎖しない ── */
   if(me.card.ef){
     const def = EFFECTS[me.card.ef];
     const got = def.run(ctx, i, owner) || [];
@@ -72,9 +66,6 @@ function resolvePlace(ctx, i, owner){
   return steps;
 }
 
-/* ═══════════════════════════════════════════
-   思考ルーチン
-═══════════════════════════════════════════ */
 const cloneCtx = c => ({...c, board: c.board.map(s => s ? {...s} : null)});
 const own = (b,o) => b.reduce((s,x)=> s + (x && x.owner===o ? 1:0), 0);
 
@@ -107,11 +98,7 @@ function randomMove(ctx, hand){
   return {h:Math.floor(Math.random()*hand.length), i:open[Math.floor(Math.random()*open.length)], score:0};
 }
 
-
-/* ═══════════════════════════════════════════════════════════
-   画面まわり
-═══════════════════════════════════════════════════════════ */
-var ANIM = 1;               /* 0 にすると演出を飛ばす（検証用） */
+var ANIM = 1;
 const $ = s => document.getElementById(s);
 const rnd = n => Math.floor(Math.random()*n);
 const sh = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
@@ -122,14 +109,12 @@ const inst = base => ({...base, v:base.v.slice(), id:++uid, whet:0});
 
 const P  = n => CARDS.filter(c=>c.pw===n);
 const ONI = CARDS.find(c=>c.pw===9);
-const KOMONO = P(0);                       /* 1層の相手 */
+const KOMONO = P(0);
 
-/* ── 層ごとの設計 ────────────────────────── */
 const ENEMY  = {1:[1],2:[1],3:[1],4:[1],5:[1,2],6:[2],7:[2]};
 const REWARD = {1:[2],2:[2,3],3:[3],4:[3,4],5:[4],6:[4,5],7:[5],8:[5]};
 const RANDRATE = {1:1, 2:.55, 3:.25, 4:.1, 5:0, 6:0, 7:0};
 
-/* プールが少なくても必ず n 枚の手札を組む（尽きたら引き直す） */
 function takeHand(pool, n){
   const out=[]; let bag=[];
   while(out.length<n){ if(!bag.length) bag=sh(pool); out.push(inst(bag.pop())); }
@@ -148,7 +133,6 @@ function rewardDeck(f, type){
   if(type==="elite"||type==="treasure") t = t.map(x=>Math.min(5,x+1));
   return t.flatMap(P);
 }
-/* ── 層ごとに解禁されるルール ── */
 function rulesOf(f, stage){
   if(f<=2) return {wall:false, attr:0};
   if(f<=4) return {wall:true,  attr:0};

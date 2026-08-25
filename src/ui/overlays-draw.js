@@ -98,9 +98,6 @@ function showColl(){
 }
 const sortColl = () => run.coll.slice().sort((a,b)=> b.pw-a.pw || sumV(b)-sumV(a));
 
-/* ═══════════════════════════════════════════
-   抽選 → 五枚選び
-═══════════════════════════════════════════ */
 let drawn=[], picked=[];
 function openDraw(){
   const n = 7 + (run.relics.has("fukuro")?1:0);

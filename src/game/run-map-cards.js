@@ -13,7 +13,6 @@ function show(id){
   if(run) drawTopBar();
   window.scrollTo(0,0);
 }
-/* どの画面でも見える帯 */
 function drawTopBar(){
   $("t-hp").innerHTML = hpStr(run.lives, run.maxLives);
   drawRelicBar($("t-rel"));
@@ -22,7 +21,6 @@ function drawTopBar(){
 }
 const hpStr = (l,m) => { let s=""; for(let i=0;i<Math.max(m,l);i++) s += i<l ? "♥" : `<span class="x">♥</span>`; return s; };
 
-/* ── マップの生成 ── */
 function buildMap(){
   const rows=[];
   for(let r=0;r<ROWS;r++){
@@ -75,7 +73,6 @@ function newRun(){
 }
 function toMap(){ drawMap(); show("s-map"); }
 
-/* ── マップの描画 ── */
 function isOpen(nd){
   if(nd.done) return false;
   if(!run.cur) return nd.r===0;
@@ -122,17 +119,12 @@ function enterNode(nd){
   decideFirst();
   openDraw();
 }
-/* 手番を決める。0=自分が先手 / 1=相手が先手
-   勾玉があれば必ず後の先（＝相手が先手） */
 function decideFirst(){
   const f = run.node ? run.node.r+1 : 1;
-  if(f<=2){ run.first = 0; return; }              /* 序盤は必ず先手（適当に打つ相手には先手が有利） */
+  if(f<=2){ run.first = 0; return; }
   run.first = run.relics.has("magatama") ? 1 : (Math.random()<.5 ? 0 : 1);
 }
 
-/* ═══════════════════════════════════════════
-   札の描画
-═══════════════════════════════════════════ */
 function cardEl(card, black, opt={}){
   const d=document.createElement("div");
   d.className="card "+ATTR[card.attr].cls+(black?" k":"");
