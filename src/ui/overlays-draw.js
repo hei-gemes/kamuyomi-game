@@ -2,12 +2,12 @@
 /* ═══════════════════════════════════════════
    覆い（幕・詳細・理）
 ═══════════════════════════════════════════ */
-function veil(html, setup){
+function veil(html, setup, dismissible=true){
   const v=document.createElement("div"); v.className="veil";
   v.innerHTML=`<div class="box" style="position:relative">${html}</div>`;
   document.body.appendChild(v);
   const close=()=>v.remove();
-  v.addEventListener("pointerdown",e=>{ if(e.target===v) close(); });
+  if(dismissible) v.addEventListener("pointerdown",e=>{ if(e.target===v) close(); });
   if(setup) setup(v, close);
   return {el:v, close};
 }

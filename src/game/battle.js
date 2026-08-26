@@ -187,6 +187,17 @@ function finish(){
 }
 function result(kind,big,msg,label,cb){
   veil(`<h2 class="${kind}">${big}</h2><p class="sub" style="text-align:center;margin-bottom:18px">${msg}</p>
-        <button class="btn pri" style="width:100%">${label}</button>`,
-    (el,close)=>{ const b=el.querySelector(".btn"); b.onclick=()=>{close();cb();}; b.focus(); });
+        <div class="row result-actions"><button class="btn sm view-board">盤面を見る</button><button class="btn pri proceed">${label}</button></div>`,
+    (el,close)=>{
+      const proceed=()=>{ close(); cb(); };
+      el.querySelector(".proceed").onclick=proceed;
+      el.querySelector(".view-board").onclick=()=>{
+        close();
+        const info=$("b-info");
+        info.className=`info result-bar ${kind}`;
+        info.innerHTML=`<span><b>${big}</b>${msg}</span><button class="btn sm">${label}</button>`;
+        info.querySelector(".btn").onclick=cb;
+      };
+      el.querySelector(".proceed").focus();
+    }, false);
 }
