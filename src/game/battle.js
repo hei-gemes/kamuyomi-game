@@ -4,7 +4,7 @@
 ═══════════════════════════════════════════ */
 const WALLV = [4,5,6];
 function wallValue(hand){
-  if(run.relics.has("shime") && hand && hand.length){
+  if(run.relics.has("shiomitsu") && hand && hand.length){
     const cnt={};
     hand.forEach(c=>c.v.forEach(v=>cnt[v]=(cnt[v]||0)+1));
     return +Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||b-a)[0];
@@ -14,12 +14,13 @@ function wallValue(hand){
 function makeBoardCtx(f, stage, hand){
   const R=rulesOf(f,stage);
   const tiles=Array(9).fill(null);
-  if(R.attr>0){
-    const cells=sh([0,1,2,3,4,5,6,7,8]).slice(0,R.attr);
+  const nAttr = (R.attr>0 && run.relics.has("nuboko")) ? Math.min(9,R.attr+1) : R.attr;
+  if(nAttr>0){
+    const cells=sh([0,1,2,3,4,5,6,7,8]).slice(0,nAttr);
     cells.forEach((c,i)=> tiles[c] = i%2 ? "yo" : "kami");
   }
   const v=wallValue(hand);
-  return {board:Array(9).fill(null), tiles, walls:[v,v,v,v], rules:{wall:R.wall, attr:R.attr>0}, relics:run.relics};
+  return {board:Array(9).fill(null), tiles, walls:[v,v,v,v], rules:{wall:R.wall && !run.relics.has("shiohiru"), attr:nAttr>0}, relics:run.relics};
 }
 function startBattle(){
   const nd=run.node, f=nd.r+1;
@@ -33,7 +34,7 @@ function startBattle(){
     rand: nd.type==="battle" ? (RANDRATE[Math.min(f,7)]??0) : 0,
     floor:f, stage:run.stage, node:nd,
     turn: run.first, first: run.first,
-    sel:null, busy:false, over:false,
+    sel:null, busy:false, over:false, sakate:false,
   };
   drawBattle();
   show("s-battle");
@@ -126,6 +127,7 @@ async function place(handIdx, cellIdx, owner){
   const hand = owner===0?bt.pHand:bt.eHand;
   const card = hand.splice(handIdx,1)[0];
   placeSlot(bt.ctx, cellIdx, card, owner);
+  if(owner===0 && !bt.sakate && run.relics.has("sakate")){ bt.sakate=true; bt.ctx.board[cellIdx].sealed=true; }
   bt.sel=null;
   drawBattle(); setInfo();
   const el=document.querySelector(`.cell[data-i="${cellIdx}"] .card`);
@@ -174,8 +176,8 @@ function finish(){
       result("win","勝",`${fmt(w)} 対 ${fmt(b)}`,"報酬をもらう",()=>openReward(nd.type));
     }
   }else{
-    if(run.relics.has("migawari") && !run.used.migawari){
-      run.used.migawari=true;
+    if(run.relics.has("futsunomitama") && !run.used.futsunomitama){
+      run.used.futsunomitama=true;
       result("win","代",`${fmt(w)} 対 ${fmt(b)}　身代りが砕けて、ライフは減らなかった。`,"マップへ",()=>toMap());
       return;
     }

@@ -120,9 +120,10 @@ function enterNode(nd){
   openDraw();
 }
 function decideFirst(){
+  if(run.relics.has("magatama")){ run.first = 1; return; }
   const f = run.node ? run.node.r+1 : 1;
   if(f<=2){ run.first = 0; return; }
-  run.first = run.relics.has("magatama") ? 1 : (Math.random()<.5 ? 0 : 1);
+  run.first = Math.random()<.5 ? 0 : 1;
 }
 
 function cardEl(card, black, opt={}){

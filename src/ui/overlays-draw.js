@@ -100,7 +100,7 @@ const sortColl = () => run.coll.slice().sort((a,b)=> b.pw-a.pw || sumV(b)-sumV(a
 
 let drawn=[], picked=[];
 function openDraw(){
-  const n = 7 + (run.relics.has("fukuro")?1:0);
+  const n = 7 + (run.relics.has("ikutachi")?1:0);
   let pool = sh(run.coll), forced=[];
   if(run.charm){
     const c = run.coll.find(x=>x.id===run.charm);
