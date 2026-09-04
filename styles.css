@@ -151,7 +151,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
   border:1px solid var(--line2);border-radius:2px;color:var(--dim);background:var(--panel)}
 .tabs button.on{color:var(--kin-l);border-color:var(--kin);background:rgba(201,162,39,.1)}
 .pane{display:none}.pane.on{display:block}
-.minimap{position:relative;height:300px;border:1px solid var(--line);border-radius:3px;
+.minimap{position:relative;height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:3px;
   background:var(--bg2);overflow:hidden}
 .minimap .node{width:30px;height:30px;font-size:13px}
 .minimap .node.go{animation:none}
@@ -174,8 +174,13 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .dotw{background:var(--shiro);box-shadow:0 0 8px rgba(241,234,220,.6)}
 .dotb{background:var(--kuro);border:1px solid #666C86}
 .mapz{flex:1;min-height:0;position:relative;border:1px solid var(--line);border-radius:3px;
-  background:linear-gradient(180deg,rgba(185,58,44,.09),transparent 45%),var(--bg2);overflow:hidden}
-.mapz svg{position:absolute;inset:0;width:100%;height:100%}
+  background:linear-gradient(180deg,rgba(185,58,44,.09),transparent 45%),var(--bg2);
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.mapinner{position:relative;width:100%}
+.mapz svg{position:absolute;inset:0;width:100%}
+.actline{position:absolute;left:0;right:0;text-align:center;font-family:var(--min);
+  font-size:10px;letter-spacing:.4em;color:var(--kin);opacity:.55;
+  border-top:1px dashed rgba(201,162,39,.28);padding-top:3px;pointer-events:none}
 .node{position:absolute;width:40px;height:40px;border-radius:50%;transform:translate(-50%,-50%);
   display:flex;align-items:center;justify-content:center;font-family:var(--min);font-size:16px;
   background:#232942;border:1px solid var(--line);color:#4E5675;transition:transform .15s}
@@ -241,3 +246,20 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
   font-size:17px;color:var(--dim);background:var(--panel)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;
   animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ── 成長まわり ── */
+.card .ef.gw{background:#2F5D9E;color:#EAF2FF}
+.tag.r0{color:var(--dim)}
+.tag.r1{color:#7FC2E8;border-color:#3C7FA8}
+.tag.r2{color:var(--kin-l);border-color:var(--kin)}
+.growbox{position:relative;width:210px;height:210px;margin:6px auto 2px}
+.growbox .gcard{position:absolute;inset:46px;display:flex;align-items:center;justify-content:center}
+.gedge{position:absolute;width:56px;height:38px;border:1px solid var(--line2);border-radius:3px;
+  background:linear-gradient(180deg,#232A44,#1A2036);font-family:var(--min);font-size:14px;
+  letter-spacing:.1em;color:var(--ink)}
+.gedge:hover:not(:disabled){border-color:var(--kin);color:var(--kin-l)}
+.gedge:disabled{opacity:.28}
+.gedge.gu{top:0;left:50%;transform:translateX(-50%)}
+.gedge.gd{bottom:0;left:50%;transform:translateX(-50%)}
+.gedge.gl{left:0;top:50%;transform:translateY(-50%)}
+.gedge.gr{right:0;top:50%;transform:translateY(-50%)}

@@ -22,15 +22,11 @@ function afterRelic(){
   const n=relicNext; relicNext=null;
   if(n) n(); else { run.cur=run.node; run.node.done=true; toMap(); }
 }
-const bumpColl = f => run.coll.forEach(c=>{ if(f(c)){ c.v=c.v.map(x=>Math.min(9,x+1)); c.whet=(c.whet||0)+1; } });
 function takeRelic(k){
   run.relics.add(k);
   if(k==="yomotsumomo"){ run.maxLives++; run.lives++; }
-  if(k==="yata")     bumpColl(c=>c.rar===0);
-  if(k==="habakiri") bumpColl(c=>c.attr==="yo");
-  if(k==="ohabari")  bumpColl(c=>c.attr==="kami");
   if(k==="norigoto"){
-    openPick({eye:"お ま も り", ttl:"1枚選ぶ", sub:"このカードは毎回かならず手札の候補に入る。",
+    openPick({eye:"あ め の の り ご と", ttl:"1枚選ぶ", sub:"このカードは毎回かならず手札の候補に入る。",
       cards:sortColl(), onPick:c=>{ run.charm=c.id; afterRelic(); }, cancel:null});
     return;
   }

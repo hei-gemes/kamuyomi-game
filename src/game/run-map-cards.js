@@ -1,8 +1,8 @@
 "use strict";
 /* ═══════════════════════════════════════════
-   進行の状態
+   進行の状態（32階＝16階×2周）
 ═══════════════════════════════════════════ */
-const ROWS = 8;
+const ROWS = FLOORS;                 // 32
 let run = null, bt = null;
 const SCR = ["s-title","s-map","s-draw","s-battle","s-reward","s-relic","s-rest","s-pick"];
 function show(id){
@@ -21,24 +21,38 @@ function drawTopBar(){
 }
 const hpStr = (l,m) => { let s=""; for(let i=0;i<Math.max(m,l);i++) s += i<l ? "♥" : `<span class="x">♥</span>`; return s; };
 
+/* ═══════════════════════════════════════════
+   マップ生成
+   1周16階 × 2周。固定配置と連続制限をかける
+     各周の 1階目 : かならず通常戦
+     各周の 1〜5階: 強敵は出ない
+     各周の 9階目 : かならず宝箱
+     各周の15階目 : かならず焚き火
+     各周の16階目 : ボス
+     焚き火と強敵は、同じ種類が2階つづけて繋がらない
+═══════════════════════════════════════════ */
 function buildMap(){
   const rows=[];
   for(let r=0;r<ROWS;r++){
+    const inAct = r % ACT_LEN;            // 0〜15
     let types;
-    if(r===0) types=["battle","battle"];
-    else if(r===ROWS-1) types=["boss"];
+    if(inAct===ACT_LEN-1) types=["boss"];
+    else if(inAct===0)    types=["battle","battle"];
+    else if(inAct===8)    types=["treasure","treasure"];
+    else if(inAct===14)   types=["rest","rest"];
     else{
       const cnt = 2 + (Math.random()<.45?1:0);
+      const prev = rows[r-1] || [];
+      const prevHas = t => prev.some(n=>n.type===t);
       types=[];
       for(let i=0;i<cnt;i++){
         const q=Math.random();
-        if(r>=3 && q<.16) types.push("elite");
-        else if(q<.36) types.push("rest");
-        else if(q<.52) types.push("treasure");
-        else types.push("battle");
+        if(inAct>=5 && q<.22 && !prevHas("elite")) types.push("elite");
+        else if(q<.40 && !prevHas("rest"))         types.push("rest");
+        else if(q<.45)                             types.push("treasure");
+        else                                       types.push("battle");
       }
-      if(r===ROWS-2 && !types.includes("rest")) types[rnd(types.length)]="rest";
-      if(r===1 && !types.includes("battle")) types[0]="battle";
+      if(!types.includes("battle")) types[rnd(types.length)]="battle";
     }
     rows.push(types.map((t,i)=>({r,i,type:t,next:[],done:false})));
   }
@@ -65,8 +79,9 @@ function buildMap(){
   return rows;
 }
 
+const START_LIVES = 5;
 function newRun(){
-  run = { rows:buildMap(), cur:null, node:null, lives:3, maxLives:3,
+  run = { rows:buildMap(), cur:null, node:null, lives:START_LIVES, maxLives:START_LIVES,
     coll: START_CARDS.map(n=>inst(CARDS.find(c=>c.n===n))),
     relics:new Set(), charm:null, used:{}, stage:1 };
   toMap();
@@ -79,29 +94,44 @@ function isOpen(nd){
   return run.cur.r===nd.r-1 && run.cur.next.includes(nd.i);
 }
 const GLYPH = {battle:"戦", elite:"強", treasure:"宝", rest:"憩", boss:"鬼"};
+
 function drawMap(){
   drawTopBar();
   renderMapInto($("mapz"), true);
+  // 現在地が見えるところまでスクロール
+  const z=$("mapz"), here=z.querySelector(".node.here")||z.querySelector(".node.go");
+  if(here) z.scrollTop = Math.max(0, here.offsetTop - z.clientHeight*0.62);
+  else z.scrollTop = z.scrollHeight;
 }
+const ROW_H = 62;      // 1階ぶんの高さ(px)
 function renderMapInto(z, live){
-  const X=(i,n)=>(i+1)/(n+1)*100, Y=r=>93-(r/(ROWS-1))*86;
+  const H = ROWS*ROW_H;
+  const X=(i,n)=>(i+1)/(n+1)*100, Y=r=>H-28-r*ROW_H;
   let lines="";
   for(let r=0;r<ROWS-1;r++) run.rows[r].forEach((nd,i)=> nd.next.forEach(j=>{
     const lit = nd.done || isOpen(nd);
-    lines+=`<line x1="${X(i,run.rows[r].length)}" y1="${Y(r)}" x2="${X(j,run.rows[r+1].length)}" y2="${Y(r+1)}"
-      stroke="${lit?'rgba(201,162,39,.5)':'rgba(255,255,255,.08)'}" stroke-width="1.4"
-      vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;
+    lines+=`<line x1="${X(i,run.rows[r].length)}%" y1="${Y(r)}" x2="${X(j,run.rows[r+1].length)}%" y2="${Y(r+1)}"
+      stroke="${lit?'rgba(201,162,39,.5)':'rgba(255,255,255,.08)'}" stroke-width="1.4" stroke-linecap="round"/>`;
   }));
-  z.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>`;
+  const inner=document.createElement("div");
+  inner.className="mapinner"; inner.style.height=H+"px";
+  inner.innerHTML=`<svg width="100%" height="${H}">${lines}</svg>`;
   run.rows.forEach((row,r)=>row.forEach((nd,i)=>{
     const open=isOpen(nd);
     const b=document.createElement(open&&live?"button":"div");
     b.className="node"+(nd.done?" done":"")+(run.cur===nd?" here":"")+(open?" go":"");
-    b.style.left=X(i,row.length)+"%"; b.style.top=Y(r)+"%";
+    b.style.left=X(i,row.length)+"%"; b.style.top=Y(r)+"px";
     b.textContent=GLYPH[nd.type];
     if(open&&live) b.onclick=()=>enterNode(nd);
-    z.appendChild(b);
+    inner.appendChild(b);
   }));
+  // 周の区切り
+  for(let a=1;a<ROWS/ACT_LEN;a++){
+    const s=document.createElement("div"); s.className="actline";
+    s.style.top=(H-28-(a*ACT_LEN-0.5)*ROW_H)+"px"; s.textContent=(a+1)+"周目";
+    inner.appendChild(s);
+  }
+  z.innerHTML=""; z.appendChild(inner);
 }
 function drawRelicBar(el){
   el.innerHTML="";
@@ -120,23 +150,28 @@ function enterNode(nd){
   openDraw();
 }
 function decideFirst(){
-  if(run.relics.has("magatama")){ run.first = 1; return; }
   const f = run.node ? run.node.r+1 : 1;
+  if(run.relics.has("magatama")){ run.first = 1; return; }
   if(f<=2){ run.first = 0; return; }
   run.first = Math.random()<.5 ? 0 : 1;
 }
 
+/* ═══════════════════════════════════════════
+   カードの描画
+═══════════════════════════════════════════ */
 function cardEl(card, black, opt={}){
   const d=document.createElement("div");
   d.className="card "+ATTR[card.attr].cls+(black?" k":"");
   const bo = opt.bonus||0;
-  const cls = bo>0?" up" : bo<0?" dn" : (card.whet?" wt":"");
   const V = d0 => clamp9(card.v[d0]+bo);
+  const cls = d0 => bo>0?" up" : bo<0?" dn" : ((card.boost&&card.boost[d0])?" wt":"");
+  const gw = card.grow
+    ? (card.grow.key==="tokka" ? ATTR[card.grow.attr].g : GROWS[card.grow.key].g) : "";
   d.innerHTML=`<div class="fc"><span class="wm">${ATTR[card.attr].g}</span>
-    <span class="n u${cls}">${V(0)}</span><span class="n r${cls}">${V(1)}</span>
-    <span class="n d${cls}">${V(2)}</span><span class="n l${cls}">${V(3)}</span></div>
+    <span class="n u${cls(0)}">${V(0)}</span><span class="n r${cls(1)}">${V(1)}</span>
+    <span class="n d${cls(2)}">${V(2)}</span><span class="n l${cls(3)}">${V(3)}</span></div>
     <div class="nm">${card.n}</div>
-    ${card.ef?`<span class="ef">${EFFECTS[card.ef].mark}</span>`:""}
+    ${gw?`<span class="ef gw">${gw}</span>`:""}
     ${opt.sealed?`<span class="sl">封</span>`:""}`;
   return d;
 }
@@ -148,4 +183,77 @@ function pressable(el, tap, card, slot){
   el.addEventListener("pointercancel",kill);
   el.addEventListener("pointerleave",kill);
   el.addEventListener("contextmenu",e=>e.preventDefault());
+}
+
+/* ═══════════════════════════════════════════
+   カードを鍛える
+   ・budget が残っていれば数値強化（本数はランダム／場所は選ぶ／重ねてよい）
+   ・budget を使い切っていれば属性強化（1回きり）
+═══════════════════════════════════════════ */
+const canGrow = c => c.budget>0 || !c.grow;
+function openGrow(card, done){
+  if(card.budget>0) growEdges(card, done);
+  else if(!card.grow) growAttr(card, done);
+  else done();
+}
+function growEdges(card, done){
+  let n = rollGrowCount() + (run.relics.has("yata")?1:0);
+  n = Math.min(n, card.budget);
+  const html=`<h2 style="font-size:20px">き た え る</h2>
+    <p class="sub" style="text-align:center;margin-bottom:10px">
+      伸ばせる辺は <b id="g-left">${n}</b> つ。<br>同じ辺に重ねてもよい。</p>
+    <div class="growbox"><div class="gcard"></div>
+      <button class="gedge gu" data-d="0">上</button>
+      <button class="gedge gr" data-d="1">右</button>
+      <button class="gedge gd" data-d="2">下</button>
+      <button class="gedge gl" data-d="3">左</button>
+    </div>
+    <p class="sub" style="text-align:center;font-size:10.5px;margin-top:8px">伸ばしたい辺を押す（9が上限）</p>`;
+  veil(html,(el,close)=>{
+    const slot=el.querySelector(".gcard");
+    const redraw=()=>{ slot.innerHTML=""; slot.appendChild(cardEl(card,false));
+      slot.querySelector(".card").style.width="118px";
+      el.querySelectorAll(".gedge").forEach(b=>{ b.disabled = card.v[+b.dataset.d]>=9; });
+    };
+    redraw();
+    el.querySelectorAll(".gedge").forEach(b=> b.onclick=()=>{
+      const d=+b.dataset.d;
+      if(card.v[d]>=9) return;
+      card.v[d]++; card.boost[d]++; card.budget--; n--;
+      $("g-left").textContent=n;
+      redraw();
+      if(n<=0||card.budget<=0){ close(); done(); }
+    });
+  }, false);
+}
+function growAttr(card, done){
+  const opts=growOptions(card);
+  let h=`<h2 style="font-size:20px">ぞ く せ い を 決 め る</h2>
+    <p class="sub" style="text-align:center;margin-bottom:12px">四辺を鍛えきった。<br>ここから先は戻せない。</p>
+    <div class="rlist">`;
+  opts.forEach((o,k)=>{
+    const g=GROWS[o.key];
+    const nm = o.key==="tokka" ? `特化・${ATTR[o.attr].label}` : g.name;
+    const t  = o.key==="tokka"
+      ? `${ATTR[o.attr].label}マスで四辺 +2。${ATTR[o.attr==="kami"?"yo":"kami"].label}マスでは -2。`
+      : g.t;
+    h+=`<button class="ritem" data-k="${k}"><span class="rg">${o.key==="tokka"?ATTR[o.attr].g:g.g}</span>
+        <span><b>${nm}</b><span>${t}</span></span></button>`;
+  });
+  h+="</div>";
+  veil(h,(el,close)=>{
+    el.querySelectorAll(".ritem").forEach(b=> b.onclick=()=>{
+      card.grow = opts[+b.dataset.k]; close(); done();
+    });
+  }, false);
+}
+/* 鍛える相手を選ぶ画面 */
+function pickAndGrow(next){
+  const list = sortColl().filter(canGrow);
+  if(!list.length){ next(); return; }
+  openPick({eye:"き た え る", ttl:"鍛えるカードを選ぶ",
+    sub:"伸ばせる辺の数はランダム。場所は自分で決められる。",
+    cards:list,
+    onPick:c=> openGrow(c, next),
+    cancel:null});
 }
