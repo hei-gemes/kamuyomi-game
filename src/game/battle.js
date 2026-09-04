@@ -14,24 +14,25 @@ function wallValue(hand){
 function makeBoardCtx(f, stage, hand){
   const R=rulesOf(f,stage);
   const tiles=Array(9).fill(null);
-  const nAttr = (R.attr>0 && run.relics.has("nuboko")) ? Math.min(9,R.attr+1) : R.attr;
+  const nAttr = (R.attr>0 && run.relics.has("nuboko")) ? Math.min(6,R.attr+1) : R.attr;
   if(nAttr>0){
     const cells=sh([0,1,2,3,4,5,6,7,8]).slice(0,nAttr);
     cells.forEach((c,i)=> tiles[c] = i%2 ? "yo" : "kami");
   }
   const v=wallValue(hand);
-  return {board:Array(9).fill(null), tiles, walls:[v,v,v,v], rules:{wall:R.wall && !run.relics.has("shiohiru"), attr:nAttr>0}, relics:run.relics};
+  return {board:Array(9).fill(null), tiles, walls:[v,v,v,v],
+          rules:{wall:R.wall && !run.relics.has("shiohiru"), attr:nAttr>0}, relics:run.relics};
 }
 function startBattle(){
   const nd=run.node, f=nd.r+1;
   const deck=enemyDeck(f, nd.type, run.stage);
   const eHand=takeHand(deck,5);
-  if(nd.type==="boss" && run.stage===2) eHand[0]=inst(ONI);
+  if(nd.type==="boss" && run.stage===2 && f>=FLOORS) eHand[0]=inst(ONI);
   bt={
     ctx: makeBoardCtx(f, run.stage, picked),
     pHand: picked.map(c=>({...c, v:c.v.slice()})),
     eHand,
-    rand: nd.type==="battle" ? (RANDRATE[Math.min(f,7)]??0) : 0,
+    rand: nd.type==="battle" ? randRate(f) : 0,
     floor:f, stage:run.stage, node:nd,
     turn: run.first, first: run.first,
     sel:null, busy:false, over:false, sakate:false,
@@ -59,7 +60,7 @@ function drawBattle(){
       cell.appendChild(e);
     }else if(selCard&&!bt.busy&&bt.turn===0&&!bt.over){
       cell.classList.add("ok");
-      if(t && selCard.attr!=="mu" && selCard.attr===t) cell.classList.add("good");
+      if(tileBonus(selCard, t, 0, bt.ctx) > 0) cell.classList.add("good");
       cell.onclick=()=>place(bt.sel,i,0);
     }
     g.appendChild(cell);
@@ -105,14 +106,8 @@ function updateScore(){
 function setInfo(){
   const el=$("b-info");
   if(bt.over){ el.className="info"; el.innerHTML=""; return; }
-  const c = bt.sel!==null ? bt.pHand[bt.sel] : null;
-  if(c && c.ef){
-    el.className="info";
-    el.innerHTML=`<span class="k">${EFFECTS[c.ef].mark}</span><span>${EFFECTS[c.ef].text}</span>`;
-  }else{
-    el.className="info turn";
-    el.innerHTML = bt.turn===0 ? `<span class="dotw"></span>あ な た の 番` : `<span class="dotb"></span>相 手 の 番`;
-  }
+  el.className="info turn";
+  el.innerHTML = bt.turn===0 ? `<span class="dotw"></span>あ な た の 番` : `<span class="dotb"></span>相 手 の 番`;
 }
 async function showSeal(ch){
   const b=$("board");
@@ -136,7 +131,7 @@ async function place(handIdx, cellIdx, owner){
 
   const steps = resolvePlace(bt.ctx, cellIdx, owner);
   for(const st of steps){
-    if(st.kind!=="basic") await showSeal(st.kind==="effect" ? st.mark : SEALCH[st.kind]);
+    if(st.kind!=="basic") await showSeal(SEALCH[st.kind]);
     if(st.idx.length){
       st.idx.forEach(i=>{ const e=document.querySelector(`.cell[data-i="${i}"] .card`); if(e) e.classList.add("flip"); });
       await sleep(200*ANIM);
@@ -164,11 +159,14 @@ function enemyTurn(){
 function finish(){
   bt.over=true; setInfo();
   const w=score(0), b=score(1);
-  const nd=bt.node;
+  const nd=bt.node, last = bt.floor>=FLOORS;
   if(w>b){
     if(nd.type==="boss" && bt.stage===1){
       run.stage=2;
-      result("win","勝",`${fmt(w)} 対 ${fmt(b)}　あと1勝でクリア。`,"次へ",()=>openReward("elite",true));
+      result("win","勝",`${fmt(w)} 対 ${fmt(b)}　あと1勝。`,"次へ",()=>openReward("bossMid",true));
+    }else if(nd.type==="boss" && !last){
+      run.cur=nd; nd.done=true;
+      result("win","越",`${fmt(w)} 対 ${fmt(b)}　1周目を越えた。`,"報酬をもらう",()=>openReward("elite"));
     }else if(nd.type==="boss"){
       run.cur=nd; nd.done=true;
       result("win","終",`${fmt(w)} 対 ${fmt(b)}　鬼を倒した。クリア。`,"もう一度あそぶ",()=>newRun());
@@ -178,7 +176,7 @@ function finish(){
   }else{
     if(run.relics.has("futsunomitama") && !run.used.futsunomitama){
       run.used.futsunomitama=true;
-      result("win","代",`${fmt(w)} 対 ${fmt(b)}　身代りが砕けて、ライフは減らなかった。`,"マップへ",()=>toMap());
+      result("win","布",`${fmt(w)} 対 ${fmt(b)}　布都御魂が砕けて、ライフは減らなかった。`,"マップへ",()=>toMap());
       return;
     }
     run.lives--;
