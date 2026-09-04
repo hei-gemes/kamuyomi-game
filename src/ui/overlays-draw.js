@@ -13,19 +13,27 @@ function veil(html, setup, dismissible=true){
 }
 function openCard(card, slot){
   const bo = slot?slot.bonus:0;
-  const rarTag = card.rar===2?`<span class="tag r2">極</span>` : card.rar===1?`<span class="tag r1">稀</span>` : `<span class="tag">常</span>`;
-  const why = bo>0 ? `属性が合うマスなので 四辺 +1` : bo<0 ? `属性が合わないマスなので 四辺 -1` : "";
+  const rarTag = `<span class="tag r${card.rar}">${RAR_LABEL[card.rar]}</span>`;
+  const why = bo>0 ? `属性が合うマスなので 四辺 +${bo}` : bo<0 ? `属性が合わないマスなので 四辺 ${bo}` : "";
+  const gw = card.grow ? `<div class="efbox"><b>${card.grow.key==="tokka"?ATTR[card.grow.attr].g:GROWS[card.grow.key].g}　${growLabel(card.grow)}</b><span>${
+      card.grow.key==="tokka"
+        ? `${ATTR[card.grow.attr].label}マスで四辺 +2。${ATTR[card.grow.attr==="kami"?"yo":"kami"].label}マスでは -2。`
+        : GROWS[card.grow.key].t}</span></div>`
+    : (card.budget!==undefined && card.budget>0
+        ? `<p class="sub" style="text-align:center;padding:6px 0">まだ <b>${card.budget}</b> つ辺を伸ばせる。</p>`
+        : `<p class="sub" style="text-align:center;padding:6px 0">四辺を鍛えきった。次は属性を決められる。</p>`);
+  const boosted = card.boost && card.boost.some(x=>x)
+    ? `<p class="sub">鍛えた分　上+${card.boost[0]} 右+${card.boost[1]} 下+${card.boost[2]} 左+${card.boost[3]}</p>` : "";
   const html=`<button class="close">×</button>
     <div class="dtl"><div class="cslot"></div><div class="meta">
       <h3>${card.n}</h3>
       <span class="tag ${card.attr}">${ATTR[card.attr].label}</span>${rarTag}
-      ${card.whet?`<span class="tag">研 ${card.whet}</span>`:""}
-      <p class="sub" style="margin-top:6px">もとの数　上${card.v[0]} 右${card.v[1]} 下${card.v[2]} 左${card.v[3]}</p>
+      <p class="sub" style="margin-top:6px">いまの数　上${card.v[0]} 右${card.v[1]} 下${card.v[2]} 左${card.v[3]}</p>
+      ${boosted}
       ${why?`<p class="sub" style="color:${bo>0?'var(--shu-l)':'#7FB4F0'}">${why}</p>`:""}
       ${slot&&slot.sealed?`<p class="sub" style="color:#7FB4F0">封じられている（同・和でひっくり返らない）</p>`:""}
     </div></div>
-    ${card.ef?`<div class="efbox"><b>${EFFECTS[card.ef].mark}　${EFFECTS[card.ef].name}</b><span>${EFFECTS[card.ef].text}</span></div>`:
-      `<p class="sub" style="text-align:center;padding:6px 0">特別な効果はない。</p>`}`;
+    ${gw}`;
   veil(html,(el,close)=>{
     el.querySelector(".close").onclick=close;
     el.querySelector(".cslot").replaceWith(cardEl(card, slot?slot.owner===1:false, {bonus:bo,sealed:slot&&slot.sealed}));
@@ -42,7 +50,7 @@ function showRules(){
   RULE_NOTE.forEach(n=>{ h+=`<div class="ru${on(n)?"":" off"}"><span class="st">${on(n)?"使用中":"まだ"}</span><b>${n.name}</b>${n.t}</div>`; });
   h+=`<div class="ru"><b>勝敗</b>9マスが埋まったら、盤の上のカードと手札に残ったカードを数える。多いほうの勝ち。</div>
       <div class="ru"><b>コミ</b>9マスは奇数なので、先に打つほうが不利になる。そこで囲碁と同じく、先攻に ＋0.5 のハンデをつけている。だから引き分けは起こらない。</div>
-      <div class="ru"><b>効果</b>カードの効果は「手札から置いたとき」だけ発動する。ひっくり返されても再発動しない。効果でひっくり返したカードからは「同」「和」「連」は起こらない。</div>`;
+      <div class="ru"><b>成長</b>カードは焚き火や報酬で鍛えられる。1枚につき合わせて4つ辺を伸ばせる。伸ばす本数は運、場所は自分で選ぶ。4つ使い切ると属性を決められる。</div>`;
   veil(h,(el,close)=>{el.querySelector(".close").onclick=close;});
 }
 function showRelics(){
@@ -109,7 +117,7 @@ function openDraw(){
   drawn = [...forced, ...pool.slice(0, Math.max(0,n-forced.length))];
   picked=[];
   const nd=run.node, f=nd.r+1;
-  const label = nd.type==="boss" ? (run.stage===2?"ボス 第2ラウンド":"ボス 第1ラウンド") : nd.type==="elite" ? "強敵" : "敵";
+  const label = nd.type==="boss" ? (run.stage===2?"鬼 第2ラウンド":"鬼 第1ラウンド") : nd.type==="elite" ? "強敵" : "敵";
   $("d-sub").innerHTML = `${f}層 ・ ${label}　／　${drawn.length}枚から5枚<br>`+
     (run.first===0
       ? `<span style="color:var(--shu-l)">先攻　コミ ＋0.5 がつく</span>`
