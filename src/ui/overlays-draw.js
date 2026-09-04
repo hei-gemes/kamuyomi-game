@@ -85,7 +85,12 @@ function showStatus(tab){
       d.innerHTML=`<span class="rg">${RELICS[k].g}</span><span><b>${RELICS[k].n}</b><span>${RELICS[k].t}</span></span>`;
       rl.appendChild(d);
     }); else rl.innerHTML=`<p class="sub" style="text-align:center">まだ持っていない。</p>`;
-    renderMapInto(el.querySelector(".minimap"), false);
+    const mm=el.querySelector(".minimap");
+    renderMapInto(mm, false);
+    requestAnimationFrame(()=>{
+      const here=mm.querySelector(".node.here")||mm.querySelector(".node.go");
+      if(here) mm.scrollTop=Math.max(0,here.offsetTop-mm.clientHeight*0.55);
+    });
     const sel=p=>{
       el.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
       el.querySelectorAll(".pane").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
