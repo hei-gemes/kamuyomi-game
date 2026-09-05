@@ -151,8 +151,9 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
   border:1px solid var(--line2);border-radius:2px;color:var(--dim);background:var(--panel)}
 .tabs button.on{color:var(--kin-l);border-color:var(--kin);background:rgba(201,162,39,.1)}
 .pane{display:none}.pane.on{display:block}
-.minimap{position:relative;height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:3px;
-  background:var(--bg2);overflow:hidden}
+.minimap{position:relative;height:min(420px,48dvh);overflow-y:auto;overflow-x:hidden;
+  border:1px solid var(--line);border-radius:3px;background:var(--bg2);
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .minimap .node{width:30px;height:30px;font-size:13px}
 .minimap .node.go{animation:none}
 .icon{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;
