@@ -75,8 +75,9 @@ function showStatus(tab){
     <div class="pane" data-p="map"><div class="minimap"></div></div>`;
   veil(h,(el,close)=>{
     el.querySelector(".close").onclick=close;
+    const statusFloor = bt ? bt.floor : (run.node && !run.node.done ? run.node.r+1 : (run.cur ? run.cur.r+1 : 0));
     el.querySelector("#st-line").innerHTML =
-      `${hpStr(run.lives,run.maxLives)}　カード${run.coll.length}枚　レリック${run.relics.size}個　${run.cur?run.cur.r+1:0}層`;
+      `${hpStr(run.lives,run.maxLives)}　カード${run.coll.length}枚　レリック${run.relics.size}個　${statusFloor}層`;
     const g=el.querySelector('.pane[data-p="card"] .gridc');
     sortColl().forEach(c=>{ const e=cardEl(c,false); pressable(e,null,c,null); g.appendChild(e); });
     const rl=el.querySelector('.pane[data-p="relic"] .rlist');
@@ -86,14 +87,32 @@ function showStatus(tab){
       rl.appendChild(d);
     }); else rl.innerHTML=`<p class="sub" style="text-align:center">まだ持っていない。</p>`;
     const mm=el.querySelector(".minimap");
+    mm.style.height="min(420px,48dvh)";
+    mm.style.overflowY="auto";
+    mm.style.overflowX="hidden";
+    mm.style.webkitOverflowScrolling="touch";
     renderMapInto(mm, false);
-    requestAnimationFrame(()=>{
+    const activeNode = run.node && !run.node.done ? run.node : run.cur;
+    if(activeNode){
+      const flat=run.rows.flat();
+      const idx=flat.indexOf(activeNode);
+      const nodes=mm.querySelectorAll(".node");
+      if(idx>=0 && nodes[idx]){
+        nodes[idx].classList.add("here");
+        nodes[idx].style.borderColor="var(--kin-l)";
+        nodes[idx].style.color="var(--kin-l)";
+        nodes[idx].style.boxShadow="0 0 0 3px rgba(201,162,39,.16)";
+        nodes[idx].style.animation="none";
+      }
+    }
+    const focusMap=()=>requestAnimationFrame(()=>{
       const here=mm.querySelector(".node.here")||mm.querySelector(".node.go");
-      if(here) mm.scrollTop=Math.max(0,here.offsetTop-mm.clientHeight*0.55);
+      if(here) mm.scrollTop=Math.max(0,here.offsetTop-mm.clientHeight*0.5);
     });
     const sel=p=>{
       el.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
       el.querySelectorAll(".pane").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
+      if(p==="map") focusMap();
     };
     el.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>sel(b.dataset.p));
     sel(tab||"card");
