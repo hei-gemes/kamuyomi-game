@@ -13,11 +13,8 @@ function veil(html, setup, dismissible=true){
 }
 function openCard(card, slot){
   const bo = slot?slot.bonus:0;
-  const lvTag = card.pw===9
-    ? `<span class="tag">BOSS</span>`
-    : card.pw===0
-      ? `<span class="tag">Lv.0</span>`
-      : `<span class="tag">Lv.${card.pw}</span>`;
+  const displayLv = card.pw===9 ? 6 : card.pw;
+  const lvTag = `<span class="tag">Lv.${displayLv}</span>`;
   const rarTag = `<span class="tag r${card.rar}">${RAR_LABEL[card.rar]}</span>`;
   const why = bo>0 ? `属性が合うマスなので 四辺 +${bo}` : bo<0 ? `属性が合わないマスなので 四辺 ${bo}` : "";
   const gw = card.grow ? `<div class="efbox"><b>${card.grow.key==="tokka"?ATTR[card.grow.attr].g:GROWS[card.grow.key].g}　${growLabel(card.grow)}</b><span>${
