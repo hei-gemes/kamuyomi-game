@@ -13,7 +13,7 @@ function veil(html, setup, dismissible=true){
 }
 function openCard(card, slot){
   const bo = slot?slot.bonus:0;
-  const displayLv = card.pw===9 ? 6 : card.pw;
+  const displayLv = card.pw;
   const lvTag = `<span class="tag">Lv.${displayLv}</span>`;
   const rarTag = `<span class="tag r${card.rar}">${RAR_LABEL[card.rar]}</span>`;
   const why = bo>0 ? `属性が合うマスなので 四辺 +${bo}` : bo<0 ? `属性が合わないマスなので 四辺 ${bo}` : "";
