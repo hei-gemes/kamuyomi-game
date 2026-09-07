@@ -100,8 +100,14 @@ const sh = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 const sumV = c => c.v.reduce((a,b)=>a+b,0);
 let uid = 0;
+const growBudgetForLv = pw => {
+  const lv = pw===9 ? 6 : pw;
+  if(lv<=2) return GROW_BUDGET;
+  if(lv<=4) return Math.min(GROW_BUDGET,3);
+  return Math.min(GROW_BUDGET,2);
+};
 const inst = base => ({...base, v:base.v.slice(), id:++uid,
-                       budget:GROW_BUDGET, boost:[0,0,0,0], grow:null});
+                       budget:growBudgetForLv(base.pw), boost:[0,0,0,0], grow:null});
 
 const P = n => CARDS.filter(c=>c.pw===n);
 const ONI = CARDS.find(c=>c.pw===9);
@@ -109,7 +115,7 @@ const KOMONO = P(0);
 
 /* ═══════════════════════════════════════════
    32階（16階×2周）の進行表
-   敵の位は、報酬の位のおよそ2段下に置いている
+   敵のLvは、報酬のLvのおよそ2段下に置いている
 ═══════════════════════════════════════════ */
 const FLOORS = 32;
 const ACT_LEN = 16;
@@ -142,7 +148,7 @@ function randRate(f){
   return .08;
 }
 
-/* 手札を引く。レア度の重み（常10:稀4:極1）はプレイヤーの報酬と共通 */
+/* 手札を引く。★の重み（★1 10 : ★2 4 : ★3 1）はプレイヤーの報酬と共通 */
 function weightedPick(pool){
   let tot=0; for(const c of pool) tot += RAR_WEIGHT[c.rar];
   let x=Math.random()*tot;
@@ -164,7 +170,7 @@ function enemyDeck(f, type, stage){
   const deck = t.flatMap(P);
   return deck.length ? deck : P(1);
 }
-/* レア度で重みをつけて報酬候補を引く（常10 : 稀4 : 極1） */
+/* ★で重みをつけて報酬候補を引く（★1 10 : ★2 4 : ★3 1） */
 function drawRewards(f, type, n){
   let t = rewardTiers(f).slice();
   if(type==="elite" || type==="treasure" || type==="bossMid") t = t.map(x=>Math.min(5,x+1));
