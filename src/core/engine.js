@@ -100,14 +100,8 @@ const sh = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 const sumV = c => c.v.reduce((a,b)=>a+b,0);
 let uid = 0;
-const growBudgetForLv = pw => {
-  const lv = pw;
-  if(lv<=2) return GROW_BUDGET;
-  if(lv<=4) return Math.min(GROW_BUDGET,3);
-  return Math.min(GROW_BUDGET,2);
-};
 const inst = base => ({...base, v:base.v.slice(), id:++uid,
-                       budget:growBudgetForLv(base.pw), boost:[0,0,0,0], grow:null});
+                       budget:GROW_BUDGET, boost:[0,0,0,0], grow:null});
 
 const P = n => CARDS.filter(c=>c.pw===n);
 const ONI = CARDS.find(c=>c.pw===6);
