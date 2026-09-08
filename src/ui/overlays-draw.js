@@ -22,8 +22,8 @@ function openCard(card, slot){
         ? `${ATTR[card.grow.attr].label}マスで四辺 +2。${ATTR[card.grow.attr==="kami"?"yo":"kami"].label}マスでは -2。`
         : GROWS[card.grow.key].t}</span></div>`
     : (card.budget!==undefined && card.budget>0
-        ? `<p class="sub" style="text-align:center;padding:6px 0">まだ <b>${card.budget}</b> つ辺を伸ばせる。</p>`
-        : `<p class="sub" style="text-align:center;padding:6px 0">四辺を鍛えきった。次は属性を決められる。</p>`);
+        ? `<p class="sub" style="text-align:center;padding:6px 0">属性強化まであと <b>${card.budget}</b> 回分。<br>数字を変えずに進めることもできる。</p>`
+        : `<p class="sub" style="text-align:center;padding:6px 0">4回分の強化を終えた。次は属性を決められる。</p>`);
   const boosted = card.boost && card.boost.some(x=>x)
     ? `<p class="sub">鍛えた分　上+${card.boost[0]} 右+${card.boost[1]} 下+${card.boost[2]} 左+${card.boost[3]}</p>` : "";
   const html=`<button class="close">×</button>
@@ -52,7 +52,7 @@ function showRules(){
   RULE_NOTE.forEach(n=>{ h+=`<div class="ru${on(n)?"":" off"}"><span class="st">${on(n)?"使用中":"まだ"}</span><b>${n.name}</b>${n.t}</div>`; });
   h+=`<div class="ru"><b>勝敗</b>9マスが埋まったら、盤の上のカードと手札に残ったカードを数える。多いほうの勝ち。</div>
       <div class="ru"><b>コミ</b>9マスは奇数なので、先に打つほうが不利になる。そこで囲碁と同じく、先攻に ＋0.5 のハンデをつけている。だから引き分けは起こらない。</div>
-      <div class="ru"><b>成長</b>カードは焚き火や報酬で鍛えられる。1枚につき合わせて4つ辺を伸ばせる。伸ばす本数は運、場所は自分で選ぶ。4つ使い切ると属性を決められる。</div>`;
+      <div class="ru"><b>成長</b>カードは焚き火や報酬で4回分まで鍛えられる。1回分ごとに辺を+1するか、数字を変えずに進められる。4回分を終えると属性を決められる。</div>`;
   veil(h,(el,close)=>{el.querySelector(".close").onclick=close;});
 }
 function showRelics(){
