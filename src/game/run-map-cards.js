@@ -187,8 +187,9 @@ function pressable(el, tap, card, slot){
 
 /* ═══════════════════════════════════════════
    カードを鍛える
-   ・budget が残っていれば数値強化（本数はランダム／場所は選ぶ／重ねてよい）
-   ・budget を使い切っていれば属性強化（1回きり）
+   ・全Lv共通で4回分まで成長できる
+   ・1回分ごとに「辺を+1」または「数字を変えずに進める」を選べる
+   ・4回分を使い切ると属性強化（1回きり）
 ═══════════════════════════════════════════ */
 const canGrow = c => c.budget>0 || !c.grow;
 function openGrow(card, done){
@@ -201,14 +202,15 @@ function growEdges(card, done){
   n = Math.min(n, card.budget);
   const html=`<h2 style="font-size:20px">き た え る</h2>
     <p class="sub" style="text-align:center;margin-bottom:10px">
-      伸ばせる辺は <b id="g-left">${n}</b> つ。<br>同じ辺に重ねてもよい。</p>
+      今回進められるのは <b id="g-left">${n}</b> 回分。<br>辺を+1するか、数字を変えずに進められる。</p>
     <div class="growbox"><div class="gcard"></div>
       <button class="gedge gu" data-d="0">上</button>
       <button class="gedge gr" data-d="1">右</button>
       <button class="gedge gd" data-d="2">下</button>
       <button class="gedge gl" data-d="3">左</button>
     </div>
-    <p class="sub" style="text-align:center;font-size:10.5px;margin-top:8px">伸ばしたい辺を押す（9が上限）</p>`;
+    <button class="gkeep" type="button" style="display:block;margin:10px auto 0;padding:9px 14px;border:1px solid var(--line2);border-radius:3px;background:linear-gradient(180deg,#232A44,#1A2036);font-family:var(--min);font-size:12px;letter-spacing:.08em;color:var(--dim)">数字は変えずに1回分進める</button>
+    <p class="sub" style="text-align:center;font-size:10.5px;margin-top:8px">辺は9が上限。どちらを選んでも1回分使う。</p>`;
   veil(html,(el,close)=>{
     const slot=el.querySelector(".gcard");
     const redraw=()=>{ slot.innerHTML=""; slot.appendChild(cardEl(card,false));
@@ -216,20 +218,27 @@ function growEdges(card, done){
       el.querySelectorAll(".gedge").forEach(b=>{ b.disabled = card.v[+b.dataset.d]>=9; });
     };
     redraw();
+    const useOne=()=>{
+      card.budget--; n--;
+      $("g-left").textContent=n;
+      if(n<=0||card.budget<=0){ close(); done(); return true; }
+      return false;
+    };
     el.querySelectorAll(".gedge").forEach(b=> b.onclick=()=>{
       const d=+b.dataset.d;
       if(card.v[d]>=9) return;
-      card.v[d]++; card.boost[d]++; card.budget--; n--;
-      $("g-left").textContent=n;
-      redraw();
-      if(n<=0||card.budget<=0){ close(); done(); }
+      card.v[d]++; card.boost[d]++;
+      if(!useOne()) redraw();
     });
+    el.querySelector(".gkeep").onclick=()=>{
+      if(!useOne()) redraw();
+    };
   }, false);
 }
 function growAttr(card, done){
   const opts=growOptions(card);
   let h=`<h2 style="font-size:20px">ぞ く せ い を 決 め る</h2>
-    <p class="sub" style="text-align:center;margin-bottom:12px">四辺を鍛えきった。<br>ここから先は戻せない。</p>
+    <p class="sub" style="text-align:center;margin-bottom:12px">4回分の強化を終えた。<br>ここから先は戻せない。</p>
     <div class="rlist">`;
   opts.forEach((o,k)=>{
     const g=GROWS[o.key];
@@ -252,7 +261,7 @@ function pickAndGrow(next){
   const list = sortColl().filter(canGrow);
   if(!list.length){ next(); return; }
   openPick({eye:"き た え る", ttl:"鍛えるカードを選ぶ",
-    sub:"伸ばせる辺の数はランダム。場所は自分で決められる。",
+    sub:"進められる回数はランダム。辺を+1するか、数字を変えずに進められる。",
     cards:list,
     onPick:c=> openGrow(c, next),
     cancel:null});
